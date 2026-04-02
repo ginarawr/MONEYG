@@ -18,100 +18,26 @@ class MyApp extends StatelessWidget {
   }
 }
 
-class MyHomePage extends StatelessWidget {
+class MyHomePage extends StatefulWidget {
   const MyHomePage({super.key});
 
+@override
+  State<MyHomePage> createState() => _MyHomePageState();
+}
+
+   class _MyHomePageState extends State<MyHomePage> {
+  // Di sini nanti tempat variabel saldo dan list transaksi (Hari 5 & 6)
+  
   @override
   Widget build(BuildContext context) {
-    const String appTitle = 'Gina Belajar Flutter';
-
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(appTitle),
-        backgroundColor: Colors.purpleAccent,
-      ),
-      // --- FITUR DRAWER (MENU SAMPING) ---
-      drawer: Drawer(
-        child: ListView(
-          children: [
-            const DrawerHeader(
-              decoration: BoxDecoration(color: Colors.purpleAccent),
-              child: Text(
-                'Menu Cuan',
-                style: TextStyle(color: Colors.white, fontSize: 24),
-              ),
-            ),
-            ListTile(
-              leading: const Icon(Icons.home),
-              title: const Text('Beranda'),
-              onTap: () => Navigator.pop(context),
-            ),
-          ],
-        ),
-      ),
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: <Widget>[
-            const SizedBox(height: 20),
-            const Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: <Widget>[
-                Icon(Icons.favorite, color: Colors.pink, size: 24.0),
-                Icon(Icons.audiotrack, color: Colors.green, size: 30.0),
-                Icon(Icons.beach_access, color: Colors.blue, size: 36.0),
-                Icon(Icons.face_2_rounded),
-              ],
-            ),
-            const SizedBox(height: 20),
-            const Text('Total Saldo'),
-            Container(
-              padding: const EdgeInsets.all(10),
-              margin: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: Colors.purpleAccent,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: const Text(
-                'Rp 100.000',
-                style: TextStyle(color: Colors.white, fontSize: 20),
-              ),
-            ),
-            const Divider(),
-            const Text(
-              'Riwayat transaksi',
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
-            const ListTile(
-              leading: Icon(Icons.shopping_cart, color: Colors.purpleAccent),
-              title: Text('Beli Pulsa'),
-              subtitle: Text('12 Oktober 2023'),
-              trailing: Text(
-                'Rp 10.000',
-                style: TextStyle(color: Colors.red),
-              ),
-            ),
-            const ListTile(
-              leading: Icon(Icons.fastfood, color: Colors.orange),
-              title: Text('Makan Siang'),
-              subtitle: Text('13 Oktober 2023'),
-              trailing: Text(
-                'Rp 25.000',
-                style: TextStyle(color: Colors.red),
-              ),
-            ),
-          ],
-        ),
-      ),
-      // --- NAVIGASI KE HALAMAN BARU ---
+      appBar: AppBar(title: const Text('Gina Belajar Flutter')),
+      body: const Center(child: Text('Belum ada transaksi')),
       floatingActionButton: FloatingActionButton(
-        backgroundColor: const Color.fromARGB(255, 156, 138, 187),
         onPressed: () {
           Navigator.push(
             context,
-            MaterialPageRoute(
-              builder: (context) => const TambahTransaksiScreen(),
-            ),
+            MaterialPageRoute(builder: (context) => const TambahTransaksiScreen()),
           );
         },
         child: const Icon(Icons.add),
@@ -120,27 +46,86 @@ class MyHomePage extends StatelessWidget {
   }
 }
 
-// --- HALAMAN KEDUA ---
-class TambahTransaksiScreen extends StatelessWidget {
+// --- HALAMAN TAMBAH (STATEFUL) ---
+class TambahTransaksiScreen extends StatefulWidget {
   const TambahTransaksiScreen({super.key});
+
+  @override
+  State<TambahTransaksiScreen> createState() => _TambahTransaksiScreenState();
+}
+
+class _TambahTransaksiScreenState extends State<TambahTransaksiScreen> {
+  // 1. Siapkan "Asisten" untuk mencatat input
+  final TextEditingController namaController = TextEditingController();
+  final TextEditingController nominalController = TextEditingController();
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Tambah Catatan'),
-        backgroundColor: Colors.purpleAccent,
-      ),
-      body: Center(
+      appBar: AppBar(title: const Text('Tambah Catatan')),
+      body: Padding(
+        padding: const EdgeInsets.all(20.0),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Text('Halaman Input Transaksi', style: TextStyle(fontSize: 18)),
-            const SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: () => Navigator.pop(context), // Kembali
-              child: const Text('Kembali ke Beranda'),
+            // 2. Input Nama
+            TextField(
+              controller: namaController,
+              decoration: const InputDecoration(
+                labelText: 'Nama Transaksi',
+                hintText: 'Contoh: Beli Boba',
+              ),
             ),
+            const SizedBox(height: 15),
+            // 3. Input Nominal (Hanya Angka)
+            TextField(
+              controller: nominalController,
+              decoration: const InputDecoration(
+                labelText: 'Nominal (Rp)',
+                hintText: 'Contoh: 20000',
+              ),
+              keyboardType: TextInputType.number,
+            ),
+            const SizedBox(height: 30),
+            // 4. Tombol Simpan
+            ElevatedButton(
+  style: ElevatedButton.styleFrom(
+    backgroundColor: Colors.purpleAccent, // Warna ungu cerah
+    foregroundColor: Colors.white,        // Warna teks putih
+    minimumSize: const Size.fromHeight(50), // Membuat tombol selebar layar
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(12), // Sudutnya agak bulat (modern)
+    ),
+    elevation: 5, // Memberi efek bayangan agar terlihat "terangkat"
+  ),
+  onPressed: () {
+    // Logika mengambil data dari TextField
+    String nama = namaController.text;
+    String harga = nominalController.text;
+
+    if (nama.isNotEmpty && harga.isNotEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Berhasil menyimpan: $nama'),
+          backgroundColor: Colors.green, // Warna hijau kalau sukses
+        ),
+      );
+      namaController.clear();
+    nominalController.clear();
+      // Navigator.pop(context); // Buka ini kalau mau langsung balik setelah simpan
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Isi dulu semua kolomnya ya!'),
+          backgroundColor: Colors.red, // Warna merah kalau kosong
+        ),
+      );
+    }
+  },
+  child: const Text(
+    'SIMPAN TRANSAKSI',
+    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+  ),
+),
           ],
         ),
       ),
